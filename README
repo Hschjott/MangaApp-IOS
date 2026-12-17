@@ -1,0 +1,47 @@
+# MangaApp for iOS
+
+A SwiftUI manga reader with a pluggable **repository system** — add source repos as URLs, and the app syncs + auto-updates them on a schedule.
+
+## Features
+- Built-in repository list (curated manga source catalogs)
+- Add / remove custom repositories (URL -> JSON manifest)
+- Auto-pull & auto-update: runs every N minutes while the app is open, and via `BGAppRefreshTask` in the background
+- Library with cover grid, search, filters, favorites (heart)
+- Dedicated Search tab: 350ms debounce, recent searches, filter sheet (source, language, status, sort)
+- Offline downloads: per-chapter + download-all, 2-slot concurrent queue, pause/resume/cancel, stored in Documents, offline-first reader with wifi-slash indicator, Downloads manager with storage meter
+- Reading History tab with progress bars, swipe-to-delete, and a Continue Reading rail on the Library screen
+- Chapter list + paged manga reader with caching
+- Optimized for iPhone 16/17 line: Dynamic Island, safe areas, 120Hz
+- **iPhone Duo ready**: dual-pane `NavigationSplitView` layout that uses both screens when the Duo is unfolded, single column when folded
+
+## Setup
+1. Open Xcode 16+, create a new iOS App project named `MangaApp` (SwiftUI, Swift 6).
+2. Drag the `Sources/` folder contents into the project.
+3. Enable **Background Modes > Background fetch** in the target settings (needed for auto-update).
+4. Build & run on iPhone 17 / iPhone Duo simulator or device.
+
+## Repository manifest format
+A repo is a URL pointing to a JSON file:
+
+```json
+{
+  "name": "My Repo",
+  "sources": [
+    {
+      "id": "demo-en",
+      "name": "Demo EN",
+      "language": "en",
+      "baseURL": "https://example.com",
+      "type": "generic",
+      "endpoints": {
+        "popular": "/api/manga/popular?page={page}",
+        "search": "/api/manga/search?q={query}&page={page}",
+        "details": "/api/manga/{id}",
+        "pages": "/api/manga/{id}/chapter/{chapter}"
+      }
+    }
+  ]
+}
+```
+
+Sources of `type: "generic"` must return JSON (see `Networking/APIResponse.swift` for expected shapes).
